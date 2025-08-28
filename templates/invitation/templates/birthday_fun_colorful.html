@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ invitation.birthday_person }} - Birthday Celebration</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes:wght@400&family=Playfair+Display:wght@300;400;500;600;700&family=Lato:wght@300;400;700&family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Hero Section - Main Banner */
+        .hero-section {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)), 
+                        {% if invitation.main_image %}
+                        url('{{ url_for("uploaded_file", filename=invitation.main_image) }}')
+                        {% else %}
+                        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="%23ff9800"/><text x="600" y="400" text-anchor="middle" font-family="serif" font-size="48" fill="%23fff">Birthday Celebration</text></svg>')
+                        {% endif %};
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .hero-content {
+            z-index: 10;
+            max-width: 800px;
+            padding: 2rem;
+        }
+
+        .birthday-title {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 0.5s forwards;
+        }
+
+        .birthday-person {
+            font-family: 'Dancing Script', cursive;
+            font-size: 5rem;
+            font-weight: 700;
+            margin: 2rem 0;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1s forwards;
+        }
+
+        .age-badge {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2rem;
+            color: #ff9800;
+            margin: 1rem 0;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 1.5s forwards;
+        }
+
+        .birthday-date {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 300;
+            letter-spacing: 3px;
+            margin-bottom: 2rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease-out 2s forwards;
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 2rem;
+            animation: bounce 2s infinite;
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 100px 0;
+            background: #f8f9fa;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #2c3e50;
+        }
+
+        .birthday-story {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 4rem;
+            align-items: center;
+            margin-bottom: 5rem;
+        }
+
+        .birthday-info {
+            text-align: center;
+        }
+
+        .birthday-photo {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #ff9800;
+            margin: 0 auto 2rem;
+            display: block;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .birthday-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+
+        .birthday-description {
+            font-family: 'Lato', sans-serif;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+
+        .story-content {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .story-content h3 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3rem;
+            color: #ff9800;
+            margin-bottom: 1rem;
+        }
+
+        .story-text {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #555;
+        }
+
+        /* Event Details Section */
+        .event-details {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .event-details .section-title {
+            color: white;
+            margin-bottom: 4rem;
+        }
+
+        .event-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 3rem;
+            margin-top: 3rem;
+        }
+
+        .event-card {
+            background: rgba(255,255,255,0.1);
+            padding: 3rem 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .event-card h3 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .event-card p {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        .event-time {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .event-location {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Gallery Section */
+        .gallery-section {
+            padding: 100px 0;
+            background: #fff;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover {
+            transform: scale(1.05);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+
+        /* RSVP Section */
+        .rsvp-section {
+            padding: 100px 0;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .rsvp-section .section-title {
+            color: white;
+            margin-bottom: 4rem;
+        }
+
+        .rsvp-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 3rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-group {
+            margin-bottom: 2rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .rsvp-btn {
+            background: #ff9800;
+            color: white;
+            padding: 1rem 3rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .rsvp-btn:hover {
+            background: #f57c00;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a1a;
+            color: white;
+            text-align: center;
+            padding: 3rem 0;
+        }
+
+        .footer h3 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: #ff9800;
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) translateX(-50%);
+            }
+            40% {
+                transform: translateY(-10px) translateX(-50%);
+            }
+            60% {
+                transform: translateY(-5px) translateX(-50%);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .birthday-person {
+                font-size: 3rem;
+            }
+            
+            .birthday-title {
+                font-size: 2rem;
+            }
+            
+            .birthday-story {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .event-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .gallery-grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="birthday-title">HAPPY BIRTHDAY!</h1>
+            <div class="birthday-person">
+                {{ invitation.birthday_person }}
+            </div>
+            {% if invitation.age %}
+            <div class="age-badge">
+                {{ invitation.age }} Years Young!
+            </div>
+            {% endif %}
+            <p class="birthday-date">
+                {% if invitation.event_date %}
+                    {{ invitation.event_date.strftime('%d %B %Y') }}
+                {% else %}
+                    Join the Celebration
+                {% endif %}
+            </p>
+        </div>
+        <div class="scroll-indicator">
+            <i class="fas fa-chevron-down"></i>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about-section">
+        <div class="container">
+            <h2 class="section-title">We Are Waiting For..... The Big Day</h2>
+            <div class="birthday-story">
+                <div class="birthday-info">
+                    {% if invitation.birthday_image %}
+                        <img src="{{ url_for('uploaded_file', filename=invitation.birthday_image) }}" alt="Birthday Person" class="birthday-photo">
+                    {% else %}
+                        <div class="birthday-photo" style="background: #ff9800; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                            <i class="fas fa-birthday-cake"></i>
+                        </div>
+                    {% endif %}
+                    <h3 class="birthday-name">{{ invitation.birthday_person }}</h3>
+                    <p class="birthday-description">The Birthday Star</p>
+                </div>
+                
+                <div class="story-content">
+                    <h3>Welcome to our big day</h3>
+                    {% if invitation.event_story %}
+                        <p class="story-text">{{ invitation.event_story }}</p>
+                    {% else %}
+                        <p class="story-text">It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters.</p>
+                    {% endif %}
+                </div>
+                
+                <div class="birthday-info">
+                    <div class="birthday-photo" style="background: #ff9800; display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem;">
+                        <i class="fas fa-gift"></i>
+                    </div>
+                    <h3 class="birthday-name">Celebration</h3>
+                    <p class="birthday-description">Join the Fun</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Event Details Section -->
+    <section class="event-details">
+        <div class="container">
+            <h2 class="section-title">When & Where</h2>
+            <div class="event-cards">
+                {% if invitation.start_time %}
+                <div class="event-card">
+                    <h3>Birthday Party</h3>
+                    <p class="event-time">{{ invitation.start_time }}</p>
+                    {% if invitation.event_date %}
+                        <p>{{ invitation.event_date.strftime('%A, %d %B %Y') }}</p>
+                    {% endif %}
+                    {% if invitation.venue_address %}
+                        <p class="event-location">{{ invitation.venue_address }}</p>
+                    {% else %}
+                        <p class="event-location">Venue details to be announced</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if invitation.dinner_time %}
+                <div class="event-card">
+                    <h3>Birthday Dinner</h3>
+                    <p class="event-time">{{ invitation.dinner_time }}</p>
+                    {% if invitation.event_date %}
+                        <p>{{ invitation.event_date.strftime('%A, %d %B %Y') }}</p>
+                    {% endif %}
+                    {% if invitation.venue_address %}
+                        <p class="event-location">{{ invitation.venue_address }}</p>
+                    {% else %}
+                        <p class="event-location">Venue details to be announced</p>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                <div class="event-card">
+                    <h3>All Day Fun</h3>
+                    <p class="event-time">Celebration All Day</p>
+                    {% if invitation.event_date %}
+                        <p>{{ invitation.event_date.strftime('%A, %d %B %Y') }}</p>
+                    {% endif %}
+                    {% if invitation.venue_address %}
+                        <p class="event-location">{{ invitation.venue_address }}</p>
+                    {% else %}
+                        <p class="event-location">Venue details to be announced</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    {% if invitation.gallery_images %}
+    <section class="gallery-section">
+        <div class="container">
+            <h2 class="section-title">Our Gallery</h2>
+            <div class="gallery-grid">
+                {% set images = invitation.gallery_images|from_json %}
+                {% for image in images[:6] %}
+                <div class="gallery-item">
+                    <img src="{{ url_for('uploaded_file', filename=image) }}" alt="Gallery Image">
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- RSVP Section -->
+    <section class="rsvp-section">
+        <div class="container">
+            <h2 class="section-title">Be Our Guest</h2>
+            <div class="rsvp-form">
+                <form id="rsvpForm">
+                    <div class="form-group">
+                        <label for="guestName">Full Name *</label>
+                        <input type="text" id="guestName" name="guestName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guestEmail">Email</label>
+                        <input type="email" id="guestEmail" name="guestEmail">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guestPhone">Phone</label>
+                        <input type="tel" id="guestPhone" name="guestPhone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guestCount">Number of Guests *</label>
+                        <select id="guestCount" name="guestCount" required>
+                            <option value="">Select number of guests</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5">5+</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="attending">I Am Attending *</label>
+                        <select id="attending" name="attending" required>
+                            <option value="">Select events</option>
+                            <option value="all">All events</option>
+                            <option value="party">Birthday party only</option>
+                            <option value="dinner">Birthday dinner only</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message (Optional)</label>
+                        <textarea id="message" name="message" rows="4" placeholder="Share your thoughts..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="rsvp-btn">Send RSVP</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <h3>Thank You</h3>
+            <p>For Being With Us</p>
+            {% if invitation.contact_phone or invitation.contact_email %}
+            <div style="margin-top: 2rem;">
+                {% if invitation.contact_phone %}
+                <p><i class="fas fa-phone"></i> {{ invitation.contact_phone }}</p>
+                {% endif %}
+                {% if invitation.contact_email %}
+                <p><i class="fas fa-envelope"></i> {{ invitation.contact_email }}</p>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling for navigation
+        document.querySelector('.scroll-indicator').addEventListener('click', function() {
+            document.querySelector('.about-section').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        });
+
+        // RSVP form handling
+        document.getElementById('rsvpForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Thank you for your RSVP! We will contact you soon.');
+        });
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections for animation
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(30px)';
+            section.style.transition = 'all 0.8s ease-out';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>
